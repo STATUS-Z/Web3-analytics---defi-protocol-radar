@@ -4,12 +4,6 @@
 
 Compare **Uniswap, Aave, Lido, Maker, and Curve** on one screen: eight axes, ghost trails, a 0–100 Health Index, and an audit vault.
 
-> Collapse the Dune sidebar. Dark mode recommended.
-
-## What this answers in 5 seconds
-
-> Which protocol is healthiest right now, and is the set Weak / Soft / Strong / Hot vs its own recent history?
-
 ## How to read
 
 | Zone | What you look at |
@@ -25,11 +19,12 @@ Compare **Uniswap, Aave, Lido, Maker, and Curve** on one screen: eight axes, gho
 **Formula**
 
 ```text
-sector_area(day) = SUM(protocol radar shoelace areas)
-health_index     = ROUND(100 * PERCENT_RANK() OVER (ORDER BY sector_area), 0)
+8-axis z (0–1) → shoelace area per protocol/day
+sector_area(day) = SUM(protocol areas)
+health_index     = ROUND(100 * PERCENT_RANK(sector_area) OVER ~120d window)
 ```
 
-**Geometry note:** Master pipeline (`7995136`) closes each radar polygon before shoelace. Health Index Timeline (`7997419`) must do the same — wrap axis 0 onto sort order 8 so the last edge returns to the first vertex. Open `LEAD` without wrap drops that edge.
+**Geometry note:** Master pipeline (`7995136`) closes each radar polygon before shoelace. Health Index Timeline (`7997419`) must do the same — wrap axis 0 onto sort order 8 so the last edge returns to the first vertex. Open `LEAD` without wrap drops that edge. Repo SQL is closed; paste into live Dune if the saved query still omits the wrap.
 
 **Data caveats**
 
@@ -64,5 +59,3 @@ health_index     = ROUND(100 * PERCENT_RANK() OVER (ORDER BY sector_area), 0)
 1. Open the [live dashboard](https://dune.com/za_chain/defi-protocol-radar-1).
 2. Fork SQL from [`sql/`](sql/).
 3. Rebuild Crown → Scoreboard → Story → Context → Vault.
-4. Set series colors in the Dune UI (SQL stays number-only).
-
