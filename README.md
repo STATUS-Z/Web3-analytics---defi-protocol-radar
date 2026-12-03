@@ -2,35 +2,41 @@
 
 **Live:** [dune.com/za_chain/defi-protocol-radar-1](https://dune.com/za_chain/defi-protocol-radar-1) · Dashboard ID `216253`
 
-Compare **Uniswap, Aave, Lido, Maker, and Curve** on one screen: eight axes, ghost trails, a 0–100 Health Index, and an audit vault.
+Compare Uniswap, Aave, Lido, Maker, and Curve on one screen. The dashboard asks: which protocol looks healthiest today, and where does the whole pack sit versus its own recent history?
 
 ## How to read
 
 | Zone | What you look at |
 |------|------------------|
-| **Crown** | Spider radar + ghosts + gray sector average |
+| **Crown** | Spider radar + ghost trails + gray sector average |
 | **Scoreboard** | Lead · Health Index · Momentum · Pulse · Anomaly |
-| **Story** | Health Index over time + Weak/Soft/Strong/Hot bands |
+| **Story** | Health Index over time with Weak / Soft / Strong / Hot bands |
 | **Context** | One-axis bar chart |
 | **Vault** | Glossary · audit matrix · heartbeat |
 
 **Bands:** Weak 0–24 · Soft 25–49 · Strong 50–74 · Hot 75–100
 
-**Formula**
+## Formula
+
+Each protocol is scored on eight axes:
+
+Liquidity · Efficiency · Revenue · Users · Health · Stickiness · Momentum · Whale
+
+Those eight scores draw a shape for the day. The area of that shape is the protocol’s strength. Add the five protocol areas together for a sector total, then rank that total against the trailing ~120 days:
 
 ```text
-8-axis z (0–1) → shoelace area per protocol/day
-sector_area(day) = SUM(protocol areas)
-health_index     = ROUND(100 * PERCENT_RANK(sector_area) OVER ~120d window)
+8-axis scores (0–1) → polygon area per protocol / day
+sector_area(day)    = SUM(protocol areas)
+health_index        = ROUND(100 * PERCENT_RANK(sector_area) OVER ~120d)
 ```
 
-**Geometry note:** Master pipeline (`7995136`) closes each radar polygon before shoelace. Health Index Timeline (`7997419`) must do the same — wrap axis 0 onto sort order 8 so the last edge returns to the first vertex. Open `LEAD` without wrap drops that edge. Repo SQL is closed; paste into live Dune if the saved query still omits the wrap.
+0 means a weak day in that window. 100 means a strong day. It is a relative rank, not dollars or TVL.
 
-**Data caveats**
+## Caveats
 
 - Maker uses `lending.supply` rows where `project = 'spark'` (documented proxy).
-- Lido stake is priced as ETH amount × **3500** (fixed proxy, not live ETH/USD).
-- Fees / TVL heuristics are **relative ranks inside this five-pack**, not absolute dollars.
+- Lido stake is priced as ETH amount × **3500** (fixed proxy, not a live ETH/USD feed).
+- Fees / TVL heuristics are relative ranks inside this five-protocol set, not absolute dollars.
 
 ## Repo map
 
@@ -41,7 +47,7 @@ health_index     = ROUND(100 * PERCENT_RANK(sector_area) OVER ~120d window)
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Fork-adapt on Dune |
 | [`LICENSE`](LICENSE) | MIT |
 
-## Queries (live)
+## Queries
 
 | Query ID | Zone |
 |----------|------|
@@ -59,3 +65,7 @@ health_index     = ROUND(100 * PERCENT_RANK(sector_area) OVER ~120d window)
 1. Open the [live dashboard](https://dune.com/za_chain/defi-protocol-radar-1).
 2. Fork SQL from [`sql/`](sql/).
 3. Rebuild Crown → Scoreboard → Story → Context → Vault.
+
+## SQL notes
+
+For contributors editing polygon area math: the master Crown query ([7995136](https://dune.com/queries/7995136)) closes each radar polygon before the shoelace step. The Health Index Timeline ([7997419](https://dune.com/queries/7997419)) needs that same close — wrap axis 0 onto sort order 8 so the last edge returns to the first vertex. An open `LEAD` without the wrap drops that edge and understates area.
