@@ -69,3 +69,9 @@ health_index        = ROUND(100 * PERCENT_RANK(sector_area) OVER ~120d)
 ## SQL notes
 
 For contributors editing polygon area math: the master Crown query ([7995136](https://dune.com/queries/7995136)) closes each radar polygon before the shoelace step. The Health Index Timeline ([7997419](https://dune.com/queries/7997419)) needs that same close — wrap axis 0 onto sort order 8 so the last edge returns to the first vertex. An open `LEAD` without the wrap drops that edge and understates area.
+
+## Live platform status
+
+**Fixed here, not yet live on Dune:** [`sql/7997419-health-index-timeline.sql`](sql/7997419-health-index-timeline.sql) closes the radar polygon before shoelace (matching Master `7995136`). The live saved query on Dune still omits that wrap, so Story-area numbers can understate strength until someone with write access pastes this file into [query 7997419](https://dune.com/queries/7997419) and re-runs it.
+
+After these dashboards shipped, this account lost Dune write access (plan / terms change). Repo SQL and docs stay current; the live editor is frozen to whatever last saved on the platform.
